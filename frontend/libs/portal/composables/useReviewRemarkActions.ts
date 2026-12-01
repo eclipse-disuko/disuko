@@ -17,10 +17,12 @@ export const useReviewRemarkActions = () => {
   const confirmCloseConfig = ref<IConfirmationDialogConfig>({} as IConfirmationDialogConfig);
   const confirmCancelConfig = ref<IConfirmationDialogConfig>({} as IConfirmationDialogConfig);
   const confirmReopenConfig = ref<IConfirmationDialogConfig>({} as IConfirmationDialogConfig);
+  const confirmInProgressConfig = ref<IConfirmationDialogConfig>({} as IConfirmationDialogConfig);
 
   const closeVisible = ref(false);
   const cancelVisible = ref(false);
   const reopenVisible = ref(false);
+  const inProgressVisible = ref(false);
 
   const isOpen = (item: ReviewRemark): boolean => {
     return item.status === ReviewRemarkStatus.OPEN;
@@ -71,6 +73,17 @@ export const useReviewRemarkActions = () => {
     reopenVisible.value = true;
   };
 
+  const openInProgressRemarkDialog = (remark: ReviewRemark) => {
+    confirmInProgressConfig.value = {
+      key: remark.key,
+      name: '',
+      type: ConfirmationType.CONFIRM,
+      description: t('DLG_CONFIRMATION_DESCRIPTION_IN_PROGRESS_REMARK', {name: remark.title}),
+      okButton: 'Btn_confirm',
+    };
+    inProgressVisible.value = true;
+  };
+
   const doCloseRemark = async (config: IConfirmationDialogConfig, projectKey: string, versionKey: string) => {
     const req: SetReviewRemarkStatusRequest = {
       status: ReviewRemarkStatus.CLOSED,
@@ -95,13 +108,23 @@ export const useReviewRemarkActions = () => {
     snack(t('DIALOG_remark_reopened'));
   };
 
+  const doMarkInProgress = async (config: IConfirmationDialogConfig, projectKey: string, versionKey: string) => {
+    const req: SetReviewRemarkStatusRequest = {
+      status: ReviewRemarkStatus.IN_PROGRESS,
+    };
+    await reviewRemarksStore.setRemarkStatus(projectKey, versionKey, config.key, req);
+    snack(t('DIALOG_remark_in_progress'));
+  };
+
   return {
     confirmCloseConfig,
     confirmCancelConfig,
     confirmReopenConfig,
+    confirmInProgressConfig,
     closeVisible,
     cancelVisible,
     reopenVisible,
+    inProgressVisible,
     isOpen,
     isInProgress,
     isClosed,
@@ -109,8 +132,10 @@ export const useReviewRemarkActions = () => {
     openCloseRemarkDialog,
     openCancelRemarkDialog,
     openReopenRemarkDialog,
+    openInProgressRemarkDialog,
     doCloseRemark,
     doCancelRemark,
     doReopenRemark,
+    doMarkInProgress,
   };
 };
