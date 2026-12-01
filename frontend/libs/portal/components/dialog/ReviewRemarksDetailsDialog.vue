@@ -12,20 +12,7 @@
       @secondary-action="close"
       @close="close">
       <template #title-right>
-        <div v-if="isOpen(item) || isInProgress(item)" class="ml-4 flex gap-2">
-          <Tooltip
-            v-if="isOpen(item)"
-            :text="t('RR_MARK_IN_PROGRESS_REQUIRES_COMMENT')"
-            as-parent
-            :disabled="hasComments">
-            <DCActionButton
-              is-dialog-button
-              size="small"
-              variant="outlined"
-              :disabled="!hasComments"
-              @click="markInProgress"
-              :text="t('RR_MARK_IN_PROGRESS')" />
-          </Tooltip>
+        <div v-if="isOpen(item) || isInProgress(item)" class="ml-4 flex">
           <DCActionButton
             is-dialog-button
             size="small"
@@ -123,18 +110,12 @@
 </template>
 
 <script lang="ts" setup>
-import {
-  CommentReviewRemarkRequest,
-  EventType,
-  ReviewRemark,
-  ReviewRemarkStatus,
-} from '@disclosure-portal/model/Quality';
+import {CommentReviewRemarkRequest, ReviewRemark, ReviewRemarkStatus} from '@disclosure-portal/model/Quality';
 import {useReviewRemarksStore} from '@disclosure-portal/stores/reviewRemarks.store';
 import {useUserStore} from '@shared/user/stores/user.store';
 import {computed, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute} from 'vue-router';
-import useSnackbar from '@shared/composables/useSnackbar';
 
 const props = defineProps<{
   projectUuid: string;
@@ -154,9 +135,7 @@ const itemKey = ref('');
 const item = computed(
   () => reviewRemarksStore.getRemark(props.projectUuid, props.versionUuid, itemKey.value) ?? openedItem.value,
 );
-const hasComments = computed(() => item.value?.events?.some((event) => event.type === EventType.COMMENT) ?? false);
 const isSubmittingComment = ref(false);
-const {info: snack} = useSnackbar();
 
 const currentSbom = computed(() =>
   Array.isArray(route.params.currentSbom) ? route.params.currentSbom[0] : route.params.currentSbom,
@@ -259,19 +238,6 @@ const comment = async (content: string) => {
     await reviewRemarksStore.commentOnRemark(props.projectUuid, props.versionUuid, item.value!.key, req);
   } finally {
     isSubmittingComment.value = false;
-  }
-};
-
-const markInProgress = async () => {
-  if (!item.value) return;
-
-  try {
-    await reviewRemarksStore.setRemarkStatus(props.projectUuid, props.versionUuid, item.value.key, {
-      status: ReviewRemarkStatus.IN_PROGRESS,
-    });
-    snack(t('DIALOG_remark_in_progress'));
-  } catch (error) {
-    console.error('Failed to mark remark as in progress:', error);
   }
 };
 

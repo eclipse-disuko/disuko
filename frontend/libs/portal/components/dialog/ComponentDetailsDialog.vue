@@ -46,17 +46,14 @@ const {t} = useI18n();
 const {
   confirmCloseConfig,
   confirmCancelConfig,
-  confirmInProgressConfig,
   closeVisible,
   cancelVisible,
-  inProgressVisible,
   isOpen,
   isInProgress,
   openCloseRemarkDialog,
   openCancelRemarkDialog,
   doCloseRemark: doCloseRemarkAction,
   doCancelRemark: doCancelRemarkAction,
-  doMarkInProgress: doMarkInProgressAction,
 } = useReviewRemarkActions();
 
 const responsible = ref(false);
@@ -185,11 +182,6 @@ const doCloseRemark = async (config: IConfirmationDialogConfig) => {
 const doCancelRemark = async (config: IConfirmationDialogConfig) => {
   if (!project.value._key || !projectVersionId.value) return;
   await doCancelRemarkAction(config, project.value._key, projectVersionId.value);
-};
-
-const doMarkInProgress = async (config: IConfirmationDialogConfig) => {
-  if (!project.value._key || !projectVersionId.value) return;
-  await doMarkInProgressAction(config, project.value._key, projectVersionId.value);
 };
 
 const close = () => {
@@ -881,10 +873,5 @@ defineExpose({
   <ConfirmationDialog v-model:showDialog="closeVisible" :config="confirmCloseConfig" @confirm="doCloseRemark">
   </ConfirmationDialog>
   <ConfirmationDialog v-model:showDialog="cancelVisible" :config="confirmCancelConfig" @confirm="doCancelRemark">
-  </ConfirmationDialog>
-  <ConfirmationDialog
-    v-model:showDialog="inProgressVisible"
-    :config="confirmInProgressConfig"
-    @confirm="doMarkInProgress">
   </ConfirmationDialog>
 </template>
