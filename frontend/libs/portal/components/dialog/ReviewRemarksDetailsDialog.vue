@@ -119,6 +119,7 @@ import {useUserStore} from '@shared/user/stores/user.store';
 import {computed, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute} from 'vue-router';
+import useSnackbar from '@shared/composables/useSnackbar';
 
 const props = defineProps<{
   projectUuid: string;
@@ -130,7 +131,7 @@ const {t} = useI18n();
 const route = useRoute();
 const user = useUserStore();
 const reviewRemarksStore = useReviewRemarksStore();
-
+const {info: snack} = useSnackbar();
 const show = ref(false);
 const currentTab = ref(0);
 const openedItem = ref<ReviewRemark>();
