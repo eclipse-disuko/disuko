@@ -681,6 +681,7 @@
   "TAB_NOTICE": "Third Party Notices",
   "BTN_SAVE": "Save",
   "BTN_COMMENT": "Comment",
+  "RR_CLOSE_WITH_COMMENT": "Close with comment",
   "TT_delete_project_disabled": "please remove children before deletion",
   "RR_EVENT_IN_PROGRESS": "moved this remark in progress.",
   "RR_EVENT_CLOSED": "closed this remark.",
