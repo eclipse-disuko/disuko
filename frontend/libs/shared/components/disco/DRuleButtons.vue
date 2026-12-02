@@ -90,8 +90,8 @@ const handlePolicySelect = (policy: PolicyState) => {
     <v-tooltip
       :open-delay="TOOLTIP_OPEN_DELAY_IN_MS"
       location="bottom"
-      v-for="(policy, i) in policies"
-      :key="i"
+      v-for="policy in policies"
+      :key="policy"
       content-class="dpTooltip">
       <template v-slot:activator="{props: tooltipProps}">
         <span v-if="policy" v-bind="tooltipProps" class="inline-block">
