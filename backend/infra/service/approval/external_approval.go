@@ -27,9 +27,10 @@ func (s *ApprovalService) CreateExternalApproval(pr *project.Project, req approv
 		exception.ThrowExceptionBadRequestResponse()
 	}
 
-	if vehicle && (info.CompStats.Denied > 0 || info.CompStats.NoAssertion > 0) && !req.MetaDoc.C6 {
+	if vehicle && (info.CompStats.Denied > 0 || info.CompStats.NoAssertion > 0) && (pr.IsGroup || !req.MetaDoc.C6) {
 		exception.ThrowExceptionBadRequestResponse()
 	}
+
 	appr := approval.Approval{
 		ChildEntity: domain.SetChildEntity(uuid.New().String()),
 		Type:        approval.TypeExternal,
