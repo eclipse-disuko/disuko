@@ -27,7 +27,7 @@ RUN update-ca-certificates
 RUN apk add chromium
 RUN apk del ffmpeg
 RUN apk del libvpx
-RUN apk add poppler-utils
+RUN apk add poppler-utils tini
 RUN addgroup -S 1
 RUN adduser -S $USERNAME -G 1 -u 1000
 RUN echo "$USERNAME:$USERNAME" | chpasswd
@@ -35,5 +35,6 @@ RUN chown -R $USERNAME:1 /tmp
 RUN chown -R $USERNAME:1 /go/server/
 USER $USERNAME
 
+ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["/go/server/app"]
 
