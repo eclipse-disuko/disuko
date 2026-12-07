@@ -2524,8 +2524,16 @@ func (projectHandler *ProjectHandler) EditReviewRemark(w http.ResponseWriter, r 
 		SpdxService:             projectHandler.SpdxService,
 	}
 
-	if !rrs.EditReviewRemark(currentProject, version.Key, remarkUuid, username, projectHandler.fullNameForUserSafe(requestSession, username, nil), editData) {
-		exception.ThrowExceptionBadRequestResponse()
+	success, errMsg := rrs.EditReviewRemark(currentProject, version.Key, remarkUuid, username, projectHandler.fullNameForUserSafe(requestSession, username, nil), editData)
+	if !success {
+		if errMsg != nil {
+			render.JSON(w, r, SuccessResponse{
+				Success: false,
+				Message: *errMsg,
+			})
+		} else {
+			exception.ThrowExceptionBadRequestResponse()
+		}
 		return
 	}
 	responseData := SuccessResponse{
