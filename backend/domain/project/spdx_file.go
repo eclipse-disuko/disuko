@@ -7,6 +7,8 @@ package project
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"strings"
 	"time"
 
 	"github.com/eclipse-disuko/disuko/domain/licenserules"
@@ -18,6 +20,7 @@ import (
 	"github.com/eclipse-disuko/disuko/domain/schema"
 	"github.com/eclipse-disuko/disuko/logy"
 	"github.com/tidwall/gjson"
+	"github.com/tidwall/sjson"
 	"github.com/xeipuuv/gojsonschema"
 )
 
@@ -204,6 +207,43 @@ func (f FileContent) ExtractComponentInfo(requestSession *logy.RequestSession) c
 	})
 	logy.Infof(requestSession, "project::ExtractComponentInfo done got Packages: %d Files: %d, Snippets: %d, Relations: %d", len(jsonPackages.Array()), len(jsonFiles.Array()), len(jsonSnippets.Array()), len(jsonRelationships.Array()))
 	return componentInfo
+}
+
+func (f FileContent) ApplyOrLicenseDecisions(infos components.ComponentInfos) (FileContent, error) {
+	decisions := make(map[string]string)
+	for _, ci := range infos {
+		rule := ci.LicenseRuleApplied
+		if rule == nil || rule.PreviewMode || rule.LicenseDecisionId == "" {
+			continue
+		}
+		if !strings.Contains(strings.ToLower(rule.LicenseExpression), " or ") {
+			continue
+		}
+		decisions[ci.SpdxId] = rule.LicenseDecisionId
+	}
+	if len(decisions) == 0 {
+		return f, nil
+	}
+	res := []byte(f)
+	doc := gjson.ParseBytes(res)
+	for _, section := range []string{"packages", "files", "snippets"} {
+		idx := 0
+		var err error
+		doc.Get(section).ForEach(func(_, value gjson.Result) bool {
+			if licenseId, ok := decisions[value.Get("SPDXID").String()]; ok {
+				res, err = sjson.SetBytes(res, fmt.Sprintf("%s.%d.licenseConcluded", section, idx), licenseId)
+				if err != nil {
+					return false
+				}
+			}
+			idx++
+			return true
+		})
+		if err != nil {
+			return f, err
+		}
+	}
+	return FileContent(res), nil
 }
 
 func ExtractComponentInfo(componentInfo *[]components.ComponentInfo, componentType components.ComponentType) func(key gjson.Result, value gjson.Result) bool {

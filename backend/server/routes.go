@@ -516,6 +516,7 @@ func (s *Server) setupRoutes(extenders ...RouteExtender) {
 						r.Put("/unlock", s.handlers.spdx.PublicSpdxUnlockHandler)
 						r.Get("/check", s.handlers.project.ProjectVersionSPDXExternCheck)
 						r.Get("/status", s.handlers.spdx.PublicSpdxStatusHandler)
+						r.Get("/disclosure", s.handlers.spdx.ExportSbomDisclosureExtern)
 						r.Route("/notice", func(r chi.Router) {
 							r.Get("/text", s.handlers.spdx.ExportTextNoticeExtern)
 							r.Get("/html", s.handlers.spdx.ExportHTMLNoticeExtern)

@@ -708,6 +708,44 @@ paths:
       security:
       - Bearer: []
       summary: Get SBOM status information of project version (also known as channel)
+  /v1/projects/{uuid}/versions/{version}/sboms/{sbomUuid}/disclosure:
+    get:
+      operationId: getSBOMDisclosure
+      parameters:
+      - description: "Project UUID e.g.: dummy-id---xxx-4413-yyy-24f060311111"
+        in: path
+        name: uuid
+        required: true
+        type: string
+      - description: "Project Version Name (also known as Channel Name) e.g.: main"
+        in: path
+        name: version
+        required: true
+        type: string
+      - description: "UUID of the SBOM delivery or 'latest' for the latest SBOM delivery e.g.: dummy-sbom-id---xxx-4413-yyy-24f060311111"
+        in: path
+        name: sbomUuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: SPDX SBOM
+          schema:
+            type: object
+        "401":
+          description: Unauthorized Error
+          schema:
+            $ref: "#/definitions/HttpError"
+        "404":
+          description: NotFound Error
+          schema:
+            $ref: "#/definitions/HttpError404"
+      security:
+      - Bearer: []
+      summary: Download SBOM with licenseConcluded set to the license decisions made
+        for OR licenses
   /v1/projects/{uuid}/versions/{version}/sboms/{sbomUuid}/lock:
     put:
       consumes:
