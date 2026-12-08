@@ -423,6 +423,8 @@ const (
 	ErrorS3ConnectionCheck                    = "ERROR_S3_CONNECTION_CHECK"
 	ReviewRemarkCancelledAfterTransfer        = "REVIEW_REMARK_CANCELLED_AFTER_TRANSFER"
 	ReviewRemarkCancelledAsNoLongerApplicable = "REVIEW_REMARK_CANCELLED_AS_NO_LONGER_APPLICABLE"
+	SbomNotFound                              = "SBOM_NOT_FOUND"
+	OnlyVehicleProjectsAllowed                = "ONLY_VEHICLE_PROJECTS_ALLOWED"
 )
 
 func InitI18N() {
@@ -755,6 +757,8 @@ func InitI18N() {
 	addI18NKeyValue(ErrorUserTokenNotFound, "Token not found.")
 	addI18NKeyValue(ErrorUserTokenAlreadyExpired, "Token is already expired.")
 	addI18NKeyValue(ErrorS3ConnectionCheck, "S3 connection check failed while reading probe object: %q")
+	addI18NKeyValue(SbomNotFound, "SBOM with UUID %s not found")
+	addI18NKeyValue(OnlyVehicleProjectsAllowed, "Only vehicle projects are allowed")
 }
 
 func GetI18N(key string, a ...any) I18N {

@@ -208,7 +208,7 @@ func UploadSbom(requestSession *logy.RequestSession, currentProject *project.Pro
 
 		spdxFile.TotalStatsHash = totalStatsHash
 
-		addSbomUpload(holder.SBOMListRepository, requestSession, versionKey, spdxFile)
+		addSbomUpload(holder.SBOMListRepository, requestSession, currentProject.Key, versionKey, spdxFile)
 		currentProject = holder.ProjectRepository.FindByKey(requestSession, currentProject.Key, false)
 		version := currentProject.GetVersion(versionKey)
 		version.UpdateStatusWhenUploadIsDone()
@@ -234,14 +234,18 @@ func spdxStats(requestSession *logy.RequestSession, ci components.ComponentInfos
 	logy.Infof(requestSession, "SpdxStats before saving, processed comps: %d processed licenses %d", processedComps, processedLicenses)
 }
 
-func addSbomUpload(sbomListRepo sbomlist.ISbomListRepository, requestSession *logy.RequestSession, versionKey string, spdxFile *project.SpdxFileBase) {
+func addSbomUpload(sbomListRepo sbomlist.ISbomListRepository, requestSession *logy.RequestSession, projectKey string, versionKey string, spdxFile *project.SpdxFileBase) {
 	sbomList := sbomListRepo.FindByKey(requestSession, versionKey, false)
 	if sbomList == nil {
 		sbomList := &sbomlist2.SbomList{}
 		sbomList.Key = versionKey
+		sbomList.ProjectKey = projectKey
 		sbomList.SpdxFileHistory = append(sbomList.SpdxFileHistory, spdxFile)
 		sbomListRepo.Save(requestSession, sbomList)
 	} else {
+		if sbomList.ProjectKey == "" {
+			sbomList.ProjectKey = projectKey
+		}
 		sbomList.SpdxFileHistory = append(sbomList.SpdxFileHistory, spdxFile)
 		sbomListRepo.Update(requestSession, sbomList)
 	}

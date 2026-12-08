@@ -18,6 +18,7 @@ type SbomList struct {
 	domain.RootEntity `bson:",inline"`
 	domain.SoftDelete `bson:",inline"`
 
+	ProjectKey      string
 	SpdxFileHistory Histories
 }
 
