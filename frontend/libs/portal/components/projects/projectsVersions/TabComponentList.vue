@@ -62,6 +62,7 @@ const currentSpdx = computed(() => sbomStore.getSelectedSBOM);
 
 const search = ref('');
 const sortBy = ref<SortItem[]>([{key: 'prStatus', order: 'desc'}]);
+const policies = ref(PolicyStates);
 const selectedFilterPolicyTypes = ref<PolicyState[]>([PolicyState.NOT_SET]);
 const selectedFilterLicenses = ref<string[]>([]);
 const selectedFilterTypes = ref<string[]>([]);
@@ -187,34 +188,32 @@ const policyDecisionCount = computed(() => componentList.value.filter((c) => c.s
 const licenseDecisionCount = computed(() => componentList.value.filter((c) => c.showLicenseDecision).length);
 const scanRemarkCount = computed(() => componentList.value.filter((c) => c.scanRemarks?.length).length);
 
-const decisionFilterButtons = computed(() =>
-  [
-    {
-      key: 'policy' as const,
-      label: t('COL_POLICY_DECISION'),
-      tooltip: t('TT_COMPONENTS_POLICY_DECISION'),
-      count: policyDecisionCount.value,
-      icon: 'mdi-checkbox-marked-circle-plus-outline',
-      activeIconColor: 'orange',
-    },
-    {
-      key: 'license' as const,
-      label: t('COL_LICENSE_DECISION'),
-      tooltip: t('TT_COMPONENTS_LICENSE_DECISION'),
-      count: licenseDecisionCount.value,
-      icon: 'mdi-text-box-edit-outline',
-      activeIconColor: 'primary',
-    },
-    {
-      key: 'scanRemark' as const,
-      label: t('COL_SCAN_REMARK'),
-      tooltip: t('TT_COMPONENTS_SCAN_REMARK'),
-      count: scanRemarkCount.value,
-      icon: 'mdi-circle',
-      activeIconColor: 'orange',
-    },
-  ].filter((btn) => btn.count > 0),
-);
+const decisionFilterButtons = computed(() => [
+  {
+    key: 'policy' as const,
+    label: t('COL_POLICY_DECISION'),
+    tooltip: t('TT_COMPONENTS_POLICY_DECISION'),
+    count: policyDecisionCount.value,
+    icon: 'mdi-checkbox-marked-circle-plus-outline',
+    activeIconColor: 'orange',
+  },
+  {
+    key: 'license' as const,
+    label: t('COL_LICENSE_DECISION'),
+    tooltip: t('TT_COMPONENTS_LICENSE_DECISION'),
+    count: licenseDecisionCount.value,
+    icon: 'mdi-text-box-edit-outline',
+    activeIconColor: 'primary',
+  },
+  {
+    key: 'scanRemark' as const,
+    label: t('COL_SCAN_REMARK'),
+    tooltip: t('TT_COMPONENTS_SCAN_REMARK'),
+    count: scanRemarkCount.value,
+    icon: 'mdi-circle',
+    activeIconColor: 'orange',
+  },
+]);
 
 const filteredList = computed(() => {
   return componentList.value.filter((info: TabelItem) => {
@@ -267,6 +266,16 @@ const toggleQuickFilter = (key: 'scanRemark' | 'policy' | 'license') => {
     resetPolicyStateSelection();
   }
 };
+
+const getDecisionFilterBtnIconColor = (btn: (typeof decisionFilterButtons.value)[number]) => {
+  if (btn.count === 0) {
+    return 'disabledColor';
+  }
+  return quickFilter[btn.key] ? 'white' : btn.activeIconColor;
+};
+
+const getDecisionFilterBtnStyle = (btn: (typeof decisionFilterButtons.value)[number]) =>
+  btn.count === 0 ? 'color: var(--v-disabledColor-base) !important;' : '';
 
 const customKeySort = {
   prStatus: (a: string, b: string) => {
@@ -370,8 +379,14 @@ const canMakeWarnedDecisionComponents = computed(() =>
   ),
 );
 
-const canMakeBulkPolicyDecision = computed(
-  () => canMakeWarnedDecisionComponents.value.length > 0 && !bulkPolicyDecisionDeniedReason.value.trim(),
+const bulkPolicyDecisionDisabled = computed(
+  () => canMakeWarnedDecisionComponents.value.length === 0 || bulkPolicyDecisionDeniedReason.value.trim().length > 0,
+);
+
+const bulkPolicyDecisionTooltip = computed(() =>
+  bulkPolicyDecisionDeniedReason.value.trim().length > 0
+    ? t('TT_' + bulkPolicyDecisionDeniedReason.value)
+    : t('TT_BULK_POLICY_DECISION'),
 );
 
 const openBulkPolicyDecisionsDialog = (): void => {
@@ -608,10 +623,6 @@ const ruleCallback: IRuleBtnCallbacks = {
   },
 };
 
-const visiblePolicies = computed(() =>
-  PolicyStates.filter((policy) => ruleCallback.getCountForPolicyFilterBtn(policy) > 0),
-);
-
 watch(() => currentSpdx.value, reload);
 
 watch(filteredList, () => {
@@ -639,10 +650,7 @@ onUnmounted(async () => {
 <template>
   <TableLayout has-tab has-title>
     <template #buttons>
-      <DRuleButtons
-        :policies="visiblePolicies"
-        :callbacks="ruleCallback"
-        :selected-policies="selectedFilterPolicyTypes" />
+      <DRuleButtons :policies="policies" :callbacks="ruleCallback" :selected-policies="selectedFilterPolicyTypes" />
       <span v-for="btn in decisionFilterButtons" :key="btn.key">
         <Tooltip>{{ btn.tooltip }}</Tooltip>
         <v-btn
@@ -650,19 +658,25 @@ onUnmounted(async () => {
           color="primary"
           size="small"
           class="text-none my-2"
+          :style="getDecisionFilterBtnStyle(btn)"
+          :disabled="btn.count === 0"
           @click.stop="toggleQuickFilter(btn.key)">
-          <v-icon :color="quickFilter[btn.key] ? 'white' : btn.activeIconColor" :icon="btn.icon" class="mr-1" />
+          <v-icon
+            :color="getDecisionFilterBtnIconColor(btn)"
+            :style="getDecisionFilterBtnStyle(btn)"
+            :icon="btn.icon"
+            class="mr-1" />
           {{ btn.count }} {{ btn.label }}
         </v-btn>
       </span>
       <v-spacer></v-spacer>
       <DCActionButton
-        v-if="canMakeBulkPolicyDecision"
         :text="t('BTN_BULK_POLICY_DECISION')"
         large
         icon="mdi-checkbox-marked-circle-plus-outline"
-        :hint="t('TT_BULK_POLICY_DECISION')"
+        :hint="bulkPolicyDecisionTooltip"
         @click="openBulkPolicyDecisionsDialog"
+        :disabled="bulkPolicyDecisionDisabled"
         class="pr-4">
       </DCActionButton>
       <DSearchField v-model="search" />
