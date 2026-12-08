@@ -66,6 +66,7 @@ import (
 	"github.com/eclipse-disuko/disuko/infra/service/locks"
 	projectService "github.com/eclipse-disuko/disuko/infra/service/project"
 	reviewRemarksService "github.com/eclipse-disuko/disuko/infra/service/reviewremarks"
+	"github.com/eclipse-disuko/disuko/infra/service/scanremarks"
 
 	"github.com/eclipse-disuko/disuko/conf"
 	"github.com/eclipse-disuko/disuko/domain/project"
@@ -1231,7 +1232,7 @@ func (projectHandler *ProjectHandler) createQualityScanRemarks(rs *logy.RequestS
 		// check CopyrightText - exist
 		if len(compRes.Component.CopyrightText) == 0 || helper.IsUnasserted(compRes.Component.CopyrightText) {
 			if projectLevel == "" {
-				projectLevel = copyrightMissingLevel(rs, p, projectHandler.LabelRepository)
+				projectLevel = scanremarks.CopyrightMissingLevel(rs, p, labelRepository)
 			}
 			result = appendQualityScanRemarks(result, compRes, projectLevel,
 				message.SrMissingCopyrightText, message.SrMissingCopyrightDescription)
@@ -1291,32 +1292,6 @@ func hasOnboardLabel(requestSession *logy.RequestSession, currentProject *projec
 	} else {
 		return false
 	}
-}
-
-func copyrightMissingLevel(rs *logy.RequestSession, pr *project.Project, labelRepo labels.ILabelRepository) string {
-	ll := make([]string, 0)
-	for _, l := range pr.PolicyLabels {
-		resolvedLabel := labelRepo.FindByKey(rs, l, false)
-		if resolvedLabel == nil {
-			continue
-		}
-		ll = append(ll, resolvedLabel.Name)
-	}
-
-	switch {
-	case helper.Contains("enterprise platform", ll) && helper.Contains("entity users", ll):
-		return project.INFORMATION
-	case helper.Contains("enterprise platform", ll) && helper.Contains("group users", ll):
-		return project.INFORMATION
-	case helper.Contains("vehicle platform", ll) && helper.Contains("onboard", ll):
-		return project.PROBLEM
-	case helper.Contains("external users", ll):
-		return project.PROBLEM
-	case helper.Contains("other platform", ll):
-		return project.PROBLEM
-	}
-
-	return project.WARNING
 }
 
 func canBeOmitted(compRes components.ComponentResult, remarkKey string) bool {
