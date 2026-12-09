@@ -83,9 +83,12 @@ export const useReviewRemarksStore = defineStore('reviewRemarks', () => {
     versionKey: string,
     remarkKey: string,
     request: ReviewRemarkRequest,
-  ): Promise<void> => {
-    await versionService.editReviewRemark(projectKey, versionKey, remarkKey, request);
-    await refreshAfterMutation(projectKey, versionKey);
+  ) => {
+    const response = await versionService.editReviewRemark(projectKey, versionKey, remarkKey, request);
+    if (response.data.success) {
+      await refreshAfterMutation(projectKey, versionKey);
+    }
+    return response;
   };
 
   const setRemarkStatus = async (

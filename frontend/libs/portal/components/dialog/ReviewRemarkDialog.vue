@@ -268,22 +268,25 @@ const doDialogAction = async () => {
     );
 
     if (config.value.presetItem) {
-      await reviewRemarksStore.editRemark(
-        projectModel.value._key,
-        versionID.value,
-        config.value.presetItem.key,
-        reviewRemarkRequest,
-      );
+      let response = (
+        await reviewRemarksStore.editRemark(
+          projectModel.value._key,
+          versionID.value,
+          config.value.presetItem.key,
+          reviewRemarkRequest,
+        )
+      ).data;
+      if (!response.success) {
+        showDuplicateRemarkError(response.message);
+        return;
+      }
       snack(t('DIALOG_remark_edit_success'));
     } else {
       let response = (
         await reviewRemarksStore.createRemark(projectModel.value._key, versionID.value, reviewRemarkRequest)
       ).data;
       if (!response.success) {
-        const dialog = new ErrorDialogConfig();
-        dialog.title = t('review_remark_create_error_title');
-        dialog.description = t(response.message);
-        errorDialog.value?.open(dialog);
+        showDuplicateRemarkError(response.message);
         return;
       }
       snack(t('DIALOG_remark_create_success'));
@@ -293,6 +296,13 @@ const doDialogAction = async () => {
   } finally {
     dialogActionDisabled.value = false;
   }
+};
+
+const showDuplicateRemarkError = (message: string) => {
+  const dialog = new ErrorDialogConfig();
+  dialog.title = t('review_remark_create_error_title');
+  dialog.description = t(message);
+  errorDialog.value?.open(dialog);
 };
 
 const canAddComponent = computed(() => {
