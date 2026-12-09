@@ -5,8 +5,8 @@
 import GridReviewComments from '@disclosure-portal/components/grids/GridReviewComments.vue';
 import {ReviewRemark, ReviewRemarkStatus} from '@disclosure-portal/model/Quality';
 import {vuetifyStubs} from '@disclosure-portal/test-utils/vuetify-stubs';
-import {flushPromises, mount} from '@vue/test-utils';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {config, flushPromises, mount} from '@vue/test-utils';
+import {afterAll, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 import ReviewRemarksDetailsDialog from '../ReviewRemarksDetailsDialog.vue';
 
 const mocks = vi.hoisted(() => ({
@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
   validate: vi.fn(),
 }));
 
-vi.mock('vuetify/components', () => ({VForm: {}}));
+vi.mock('vuetify/components', () => ({VForm: {name: 'VForm'}}));
 vi.mock('@disclosure-portal/stores/reviewRemarks.store', () => ({
   useReviewRemarksStore: () => ({...mocks, getRemark: () => undefined}),
 }));
@@ -73,6 +73,18 @@ type Wrapper = Awaited<ReturnType<typeof createWrapper>>;
 const button = (wrapper: Wrapper, text: string) => wrapper.findAll('button').find((entry) => entry.text() === text)!;
 
 describe('Review remark close with comment', () => {
+  const originalTMock = config.global.mocks.$t;
+
+  beforeAll(() => {
+    delete config.global.mocks.$t;
+  });
+
+  afterAll(() => {
+    if (originalTMock) {
+      config.global.mocks.$t = originalTMock;
+    }
+  });
+
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.validate.mockResolvedValue({valid: true});
