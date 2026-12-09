@@ -56,29 +56,30 @@ func (s *ReviewRemarksService) CreateReviewRemark(prj *project.Project, versionI
 			},
 		}
 		s.ReviewRemarksRepository.Save(s.RequestSession, remarks)
-		return true, nil
-	}
-
-	if reviewRemarkExists(remarks.Remarks, &r) {
-		return false, new(message.ReviewRemarkExists)
-	}
-
-	if !conf.IsProdEnv() {
-		previous := reviewremarks.FindLatestMatchingRemark(remarks.Remarks, &r)
-		if previous != nil {
-			r.CarryOverStateFrom(previous)
+	} else {
+		if reviewRemarkExists(remarks.Remarks, &r, "") {
+			return false, new(message.ReviewRemarkExists)
 		}
-	}
 
-	remarks.Remarks = append(remarks.Remarks, &r)
-	s.ReviewRemarksRepository.Update(s.RequestSession, remarks)
+		if !conf.IsProdEnv() {
+			previous := reviewremarks.FindLatestMatchingRemark(remarks.Remarks, &r)
+			if previous != nil {
+				r.CarryOverStateFrom(previous)
+			}
+		}
+
+		remarks.Remarks = append(remarks.Remarks, &r)
+		s.ReviewRemarksRepository.Update(s.RequestSession, remarks)
+	}
 	s.AuditLogListRepository.CreateAuditEntryByKey(s.RequestSession, versionId, author, message.ReviewRemarkCreated, audit.DiffWithReporter, r, reviewremarks.Remark{})
 	return true, nil
 }
-
-func reviewRemarkExists(existingRemarks []*reviewremarks.Remark, newRemark *reviewremarks.Remark) bool {
+func reviewRemarkExists(existingRemarks []*reviewremarks.Remark, newRemark *reviewremarks.Remark, excludeRemarkId string) bool {
 	newKey := newRemark.MakeRrKey()
 	for _, existingRemark := range existingRemarks {
+		if excludeRemarkId != "" && existingRemark.Key == excludeRemarkId {
+			continue
+		}
 		if !existingRemark.PreventsDuplicate() {
 			continue
 		}
@@ -89,10 +90,10 @@ func reviewRemarkExists(existingRemarks []*reviewremarks.Remark, newRemark *revi
 	return false
 }
 
-func (s *ReviewRemarksService) EditReviewRemark(prj *project.Project, versionId, reviewId, author, fullName string, data reviewremarks.ReviewRemarkRequestDto) bool {
+func (s *ReviewRemarksService) EditReviewRemark(prj *project.Project, versionId, reviewId, author, fullName string, data reviewremarks.ReviewRemarkRequestDto) (bool, *string) {
 	valid, r := s.parseAndValidate(prj, versionId, data)
 	if !valid {
-		return false
+		return false, nil
 	}
 	r.Author = author
 	remarks := s.ReviewRemarksRepository.FindByKey(s.RequestSession, versionId, false)
@@ -107,12 +108,17 @@ func (s *ReviewRemarksService) EditReviewRemark(prj *project.Project, versionId,
 		exception.ThrowExceptionBadRequestResponse()
 	}
 
+	r.TemplateKey = remark.TemplateKey
+	if reviewRemarkExists(remarks.Remarks, &r, reviewId) {
+		return false, new(message.ReviewRemarkExists)
+	}
+
 	var before reviewremarks.Remark
 	copier.Copy(&before, remark)
 	remark.Set(&r, author, fullName)
 	s.ReviewRemarksRepository.Update(s.RequestSession, remarks)
 	s.AuditLogListRepository.CreateAuditEntryByKey(s.RequestSession, versionId, author, message.ReviewRemarkChanged, cmp.Diff, *remark, before)
-	return true
+	return true, nil
 }
 
 func (s *ReviewRemarksService) parseAndValidate(prj *project.Project, versionId string, data reviewremarks.ReviewRemarkRequestDto) (bool, reviewremarks.Remark) {

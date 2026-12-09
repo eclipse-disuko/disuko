@@ -378,7 +378,13 @@ func FindLatestMatchingRemark(existingRemarks []*Remark, newRemark *Remark) *Rem
 	newKey := newRemark.makeCombinationKey()
 	var latest *Remark
 	for _, existingRemark := range existingRemarks {
+		if existingRemark.makeCombinationKey() != newKey {
+			continue
+		}
 		if existingRemark.SBOMId == newRemark.SBOMId {
+			if existingRemark.Status == Cancelled {
+				return nil
+			}
 			continue
 		}
 		if existingRemark.SBOMUploaded == nil {
@@ -387,10 +393,10 @@ func FindLatestMatchingRemark(existingRemarks []*Remark, newRemark *Remark) *Rem
 		if existingRemark.SBOMUploaded.After(*newRemark.SBOMUploaded) {
 			continue
 		}
-		if existingRemark.makeCombinationKey() != newKey {
-			continue
-		}
-		if latest == nil || existingRemark.SBOMUploaded.After(*latest.SBOMUploaded) {
+		if latest == nil ||
+			existingRemark.SBOMUploaded.After(*latest.SBOMUploaded) ||
+			(existingRemark.SBOMId == latest.SBOMId &&
+				existingRemark.Created.After(latest.Created)) {
 			latest = existingRemark
 		}
 	}
