@@ -139,6 +139,7 @@ func (startUpHandler *StartUpHandler) MigrateDatabase(requestSession *logy.Reque
 		{Name: "MIGRATE_REMOVE_ORPHANED_SBOM_FILES", Do: startUpHandler.migrateRemoveOrphanedSbomFiles},
 		{Name: "MIGRATE_SBOM_SYNC_OVERALL_REVIEW_WITH_IS_IN_USE_AND_IS_LOCKED", Do: startUpHandler.migrateSbomSyncOverallReviewWithIsInUseAndIsLocked},
 		{Name: "MIGRATE_SYNC_OVERALL_REVIEW_WITH_PROJECT_SBOM_RETENTION", Do: startUpHandler.migrateSyncOverallReviewWithProjectSbomRetention},
+		{Name: "MIGRATE_SBOM_LIST_PROJECT_KEY", Do: startUpHandler.migrateSbomListProjectKey},
 	}
 
 	steps = append(steps, ext...)

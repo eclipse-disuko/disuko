@@ -455,6 +455,7 @@ func (s *Server) setupRoutes(extenders ...RouteExtender) {
 			r.Get("/projects", s.handlers.project.ListAllInternal)
 			r.Get("/report", s.handlers.analytics.InternalReport)
 			r.Get("/customlicenses", s.handlers.licenses.CustomLicenses)
+			r.Get("/sbomStatus/{uuid}", s.handlers.project.GetSbomStatusInternal)
 		})
 	})
 

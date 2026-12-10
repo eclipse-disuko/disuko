@@ -16,4 +16,5 @@ const SbomListCollectionName = "sbomlist"
 type ISbomListRepository interface {
 	base.IBaseRepositoryWithSoftDelete[*sbomlist.SbomList]
 	FindFile(rs *logy.RequestSession, versionKey, spdxKey string) *project.SpdxFileBase
+	FindBySbomUuid(rs *logy.RequestSession, sbomUuid string) (*sbomlist.SbomList, *project.SpdxFileBase)
 }
