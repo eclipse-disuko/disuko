@@ -246,6 +246,44 @@ func (f FileContent) ApplyOrLicenseDecisions(infos components.ComponentInfos) (F
 	return FileContent(res), nil
 }
 
+func (f FileContent) AddDisukoSelfReference(sbomUuid string) (FileContent, error) {
+	res := []byte(f)
+	doc := gjson.ParseBytes(res)
+	rootIds := make(map[string]bool)
+	doc.Get("documentDescribes").ForEach(func(_, value gjson.Result) bool {
+		rootIds[value.String()] = true
+		return true
+	})
+	doc.Get("relationships").ForEach(func(_, value gjson.Result) bool {
+		if value.Get("relationshipType").String() == "DESCRIBES" && value.Get("spdxElementId").String() == "SPDXRef-DOCUMENT" {
+			rootIds[value.Get("relatedSpdxElement").String()] = true
+		}
+		return true
+	})
+	ref := map[string]string{
+		"referenceCategory": "OTHER",
+		"referenceType":     "disuko-upload-uuid",
+		"referenceLocator":  sbomUuid,
+		"comment":           "Link to Disuko disclosure portal. See Disuko API documentation: https://eclipse-disuko.github.io/disuko/swagger/index.html",
+	}
+	idx := 0
+	var err error
+	doc.Get("packages").ForEach(func(_, value gjson.Result) bool {
+		if rootIds[value.Get("SPDXID").String()] {
+			res, err = sjson.SetBytes(res, fmt.Sprintf("packages.%d.externalRefs.-1", idx), ref)
+			if err != nil {
+				return false
+			}
+		}
+		idx++
+		return true
+	})
+	if err != nil {
+		return f, err
+	}
+	return FileContent(res), nil
+}
+
 func ExtractComponentInfo(componentInfo *[]components.ComponentInfo, componentType components.ComponentType) func(key gjson.Result, value gjson.Result) bool {
 	return func(key, value gjson.Result) bool {
 		anno := false

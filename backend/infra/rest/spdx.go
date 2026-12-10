@@ -817,6 +817,8 @@ func (spdxHandler *SPDXHandler) ExportSbomDisclosureExtern(w http.ResponseWriter
 	content := project.FileContent(*s3Helper.ReadTextFile(requestSession, currentProject.GetFilePathSbom(spdxFile.Key, version.Key), spdxFile.Hash))
 	content, err := content.ApplyOrLicenseDecisions(compInfos)
 	exception.HandleErrorServerMessage(err, message.GetI18N(message.WritingContent), zapcore.ErrorLevel)
+	content, err = content.AddDisukoSelfReference(spdxFile.Key)
+	exception.HandleErrorServerMessage(err, message.GetI18N(message.WritingContent), zapcore.ErrorLevel)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Content-Disposition", "attachment; filename=\"sbom-disclosure.json\"")
