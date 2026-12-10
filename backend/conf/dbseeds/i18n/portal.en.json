@@ -1900,6 +1900,7 @@
   "lbl_filter_on_status": "Filter on Status",
   "lbl_filter_on_change": "Filter on Change",
   "REVIEW_REMARK_TEMPLATE_DIALOG": "Template",
+  "REVIEW_REMARK_TEMPLATE_UNAVAILABLE": "Template no longer available",
   "TT_SEND_INVITE": "send invite",
   "REQUIRED_FIELD": "{field} is required",
   "MAX_LENGTH_EXCEEDED": "{field} must not exceed {length} characters",

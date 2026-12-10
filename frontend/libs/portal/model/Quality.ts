@@ -145,6 +145,7 @@ export class ReviewRemark {
   public components: ComponentMeta[] = [];
   public licenses: LicenseMeta[] = [];
   public closing = '';
+  public templateKey = '';
 }
 
 export class ReviewRemarkRequest {
@@ -154,6 +155,7 @@ export class ReviewRemarkRequest {
   public sbomId = '';
   public components: string[] = [];
   public licenses: string[] = [];
+  public templateKey = '';
 
   public static toRequest(item: ReviewRemark): ReviewRemarkRequest {
     const req = new ReviewRemarkRequest();
@@ -161,6 +163,7 @@ export class ReviewRemarkRequest {
     req.level = item.level;
     req.title = item.title;
     req.sbomId = item.sbomId;
+    req.templateKey = item.templateKey ?? '';
     return req;
   }
 }

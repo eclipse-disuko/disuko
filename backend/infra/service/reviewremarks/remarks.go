@@ -19,6 +19,7 @@ import (
 	licenseRepo "github.com/eclipse-disuko/disuko/infra/repository/license"
 	"github.com/eclipse-disuko/disuko/infra/repository/licenserules"
 	reviewRemarksRepo "github.com/eclipse-disuko/disuko/infra/repository/reviewremarks"
+	reviewtemplates "github.com/eclipse-disuko/disuko/infra/repository/reviewtemplates"
 	"github.com/eclipse-disuko/disuko/infra/service/spdx"
 	"github.com/eclipse-disuko/disuko/logy"
 	"github.com/google/go-cmp/cmp"
@@ -32,16 +33,17 @@ type spdxRetriever interface {
 type ReviewRemarksService struct {
 	RequestSession *logy.RequestSession
 
-	LicenseRepo             licenseRepo.ILicensesRepository
-	AuditLogListRepository  auditloglist.IAuditLogListRepository
-	ReviewRemarksRepository reviewRemarksRepo.IReviewRemarksRepository
-	Retriever               spdxRetriever
-	LicenseRulesRepo        licenserules.ILicenseRulesRepository
-	SpdxService             *spdx.Service
+	LicenseRepo              licenseRepo.ILicensesRepository
+	AuditLogListRepository   auditloglist.IAuditLogListRepository
+	ReviewRemarksRepository  reviewRemarksRepo.IReviewRemarksRepository
+	Retriever                spdxRetriever
+	LicenseRulesRepo         licenserules.ILicenseRulesRepository
+	SpdxService              *spdx.Service
+	ReviewTemplateRepository reviewtemplates.IReviewTemplateRepository
 }
 
 func (s *ReviewRemarksService) CreateReviewRemark(prj *project.Project, versionId string, data reviewremarks.ReviewRemarkRequestDto, author string) (bool, *string) {
-	valid, r := s.parseAndValidate(prj, versionId, data)
+	valid, r := s.parseAndValidate(prj, versionId, data, nil)
 	if !valid {
 		return false, nil
 	}
@@ -74,6 +76,7 @@ func (s *ReviewRemarksService) CreateReviewRemark(prj *project.Project, versionI
 	s.AuditLogListRepository.CreateAuditEntryByKey(s.RequestSession, versionId, author, message.ReviewRemarkCreated, audit.DiffWithReporter, r, reviewremarks.Remark{})
 	return true, nil
 }
+
 func reviewRemarkExists(existingRemarks []*reviewremarks.Remark, newRemark *reviewremarks.Remark, excludeRemarkId string) bool {
 	newKey := newRemark.MakeRrKey()
 	for _, existingRemark := range existingRemarks {
@@ -91,12 +94,11 @@ func reviewRemarkExists(existingRemarks []*reviewremarks.Remark, newRemark *revi
 }
 
 func (s *ReviewRemarksService) EditReviewRemark(prj *project.Project, versionId, reviewId, author, fullName string, data reviewremarks.ReviewRemarkRequestDto) (bool, *string) {
-	valid, r := s.parseAndValidate(prj, versionId, data)
-	if !valid {
-		return false, nil
-	}
-	r.Author = author
 	remarks := s.ReviewRemarksRepository.FindByKey(s.RequestSession, versionId, false)
+	if remarks == nil {
+		exception.ThrowExceptionBadRequestResponse()
+	}
+
 	var remark *reviewremarks.Remark
 	for _, r := range remarks.Remarks {
 		if r.Key == reviewId {
@@ -108,7 +110,12 @@ func (s *ReviewRemarksService) EditReviewRemark(prj *project.Project, versionId,
 		exception.ThrowExceptionBadRequestResponse()
 	}
 
-	r.TemplateKey = remark.TemplateKey
+	valid, r := s.parseAndValidate(prj, versionId, data, remark)
+	if !valid {
+		return false, nil
+	}
+	r.Author = author
+
 	if reviewRemarkExists(remarks.Remarks, &r, reviewId) {
 		return false, new(message.ReviewRemarkExists)
 	}
@@ -121,18 +128,40 @@ func (s *ReviewRemarksService) EditReviewRemark(prj *project.Project, versionId,
 	return true, nil
 }
 
-func (s *ReviewRemarksService) parseAndValidate(prj *project.Project, versionId string, data reviewremarks.ReviewRemarkRequestDto) (bool, reviewremarks.Remark) {
+func (s *ReviewRemarksService) parseAndValidate(prj *project.Project, versionId string, data reviewremarks.ReviewRemarkRequestDto, existingRemark *reviewremarks.Remark) (bool, reviewremarks.Remark) {
 	res := reviewremarks.Remark{
 		ChildEntity: domain.NewChildEntity(),
 		Title:       data.Title,
 		Description: data.Description,
 		Status:      reviewremarks.Open,
 	}
-	valid, level := reviewremarks.ParseLevel(data.Level)
-	if !valid {
-		return false, res
+
+	if existingRemark != nil && existingRemark.TemplateKey != "" {
+		if data.TemplateKey != existingRemark.TemplateKey {
+			return false, res
+		}
+
+		res.TemplateKey = existingRemark.TemplateKey
+		res.Title = existingRemark.Title
+		res.Description = existingRemark.Description
+		res.Level = existingRemark.Level
+	} else if data.TemplateKey != "" {
+		template := s.ReviewTemplateRepository.FindByKey(s.RequestSession, data.TemplateKey, false)
+		if template == nil {
+			return false, res
+		}
+
+		res.TemplateKey = template.Key
+		res.Title = template.Title
+		res.Description = template.Description
+		res.Level = template.Level
+	} else {
+		valid, level := reviewremarks.ParseLevel(data.Level)
+		if !valid {
+			return false, res
+		}
+		res.Level = level
 	}
-	res.Level = level
 
 	if data.SBOMId == "" {
 		return true, res
