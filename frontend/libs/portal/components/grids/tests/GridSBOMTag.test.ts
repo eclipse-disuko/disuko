@@ -108,25 +108,29 @@ describe('portal SBOM tag', () => {
     state.project.accessRights.groups = [role];
     const wrapper = renderGrid();
     expect(wrapper.find('.tag-dialog').exists()).toBe(true);
-    expect(wrapper.find('.tooltip').attributes('data-disabled')).toBe('false');
+    expect(wrapper.find('.tooltip').exists()).toBe(false);
   });
 
   it('keeps immutable tags read-only if project update permission is missing', () => {
     state.project.accessRights.groups = [Group.UserDomainAdmin];
     state.project.accessRights.allowProjectVersion.update = false;
-    expect(renderGrid().find('.tag-dialog').exists()).toBe(false);
+    const wrapper = renderGrid();
+    expect(wrapper.find('.tag-dialog').exists()).toBe(false);
+    expect(wrapper.find('.tooltip').attributes('data-disabled')).toBe('true');
   });
 
   it('keeps existing approval restrictions for privileged users', () => {
     state.project.accessRights.groups = [Group.UserFOSSOffice];
     state.item.approvalInfo.isInApproval = true;
-    expect(renderGrid().find('.tag-dialog').exists()).toBe(false);
+    const wrapper = renderGrid();
+    expect(wrapper.find('.tag-dialog').exists()).toBe(false);
+    expect(wrapper.find('.tooltip').attributes('data-disabled')).toBe('true');
   });
 
   it('allows ordinary users to edit mutable tags', () => {
     state.item.tagImmutable = false;
     const wrapper = renderGrid();
     expect(wrapper.find('.tag-dialog').exists()).toBe(true);
-    expect(wrapper.find('.tooltip').attributes('data-disabled')).toBe('true');
+    expect(wrapper.find('.tooltip').exists()).toBe(false);
   });
 });
