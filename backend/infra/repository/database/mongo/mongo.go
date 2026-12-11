@@ -180,7 +180,7 @@ func (db *Database) DeleteBulk(docs []interface{}) {
 		},
 	}
 	_, err := db.collection.DeleteMany(context.Background(), filter)
-	exception.HandleErrorServerMessage(err, message.GetI18N(message.ErrorDbDelete))
+	exception.HandleErrorServerMessage(err, message.GetI18N(message.ErrorDbDelete, "bulk"))
 }
 
 func (db *Database) Delete(key string) {
@@ -189,13 +189,13 @@ func (db *Database) Delete(key string) {
 		Value: key,
 	}}
 	_, err := db.collection.DeleteOne(context.Background(), filter)
-	exception.HandleErrorServerMessage(err, message.GetI18N(message.ErrorDbDelete))
+	exception.HandleErrorServerMessage(err, message.GetI18N(message.ErrorDbDelete, key))
 }
 
 func (db *Database) Update(key string, oldRev string, doc interface{}) string {
 	filter := bson.D{bson.E{Key: "_id", Value: key}}
 	_, err := db.collection.ReplaceOne(context.Background(), filter, doc)
-	exception.HandleErrorServerMessage(err, message.GetI18N(message.ErrorDbUpdate))
+	exception.HandleErrorServerMessage(err, message.GetI18N(message.ErrorDbUpdate, key))
 	return ""
 }
 
