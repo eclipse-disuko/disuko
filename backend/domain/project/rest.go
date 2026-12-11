@@ -380,6 +380,7 @@ type VersionHistoryPublicResponse struct {
 	Updated time.Time `json:"updated" example:"2023-05-26T06:20:36.051198856Z"`
 	Valid   bool      `json:"valid" example:"false"`
 	Id      string    `json:"id" example:"dummy-id----4672-ad7b-757530f2580b"`
+	Audited bool      `json:"audited" example:"false"`
 } //	@name	VersionHistory
 
 type SPDXMetaPublicResponse struct {

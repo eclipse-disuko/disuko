@@ -1528,6 +1528,7 @@ func (projectHandler *ProjectHandler) ProjectVersionSPDXHistoryExtern(w http.Res
 			Name:    item.MetaInfo.Name,
 			Updated: item.Updated,
 			Id:      item.ChildEntity.Key,
+			Audited: item.OverallReview != nil && item.OverallReview.State == overallreview2.Audited,
 		})
 	}
 
