@@ -285,6 +285,7 @@ const (
 	SchemaNotFound                            = "SCHEMA_NOT_FOUND"
 	DownloadSbomHistory                       = "DOWNLOAD_SBOM_HISTORY"
 	UpdateSbom                                = "UPDATE_SBOM"
+	SbomTagImmutable                          = "SBOM_TAG_IMMUTABLE"
 	LockSbom                                  = "LOCK_SBOM"
 	DeleteSbom                                = "DELETE_SBOM"
 	SbomIsInApproval                          = "SBOM_IS_IN_APPROVAL"
@@ -650,6 +651,7 @@ func InitI18N() {
 	addI18NKeyValue(SchemaNotFound, "Requested schema not found in DB with id %s")
 	addI18NKeyValue(DownloadSbomHistory, "User is not authorized to download SBOM history for this project")
 	addI18NKeyValue(UpdateSbom, "User is not authorized to update SBOM on version for this project")
+	addI18NKeyValue(SbomTagImmutable, "The SBOM tag is immutable and cannot be changed by this caller")
 	addI18NKeyValue(LockSbom, "User is not authorized to lock/unlock SBOM on version for this project")
 	addI18NKeyValue(DeleteSbom, "User is not authorized to delete SBOM on version for this project")
 	addI18NKeyValue(SbomIsInApproval, "Update SBOM under approval process is not allowed")
