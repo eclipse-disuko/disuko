@@ -2433,13 +2433,14 @@ func (projectHandler *ProjectHandler) CreateReviewRemark(w http.ResponseWriter, 
 	createData := extractReviewRemarkBody(r, true)
 
 	rrs := reviewRemarksService.ReviewRemarksService{
-		RequestSession:          requestSession,
-		LicenseRepo:             projectHandler.LicenseRepository,
-		AuditLogListRepository:  projectHandler.AuditLogListRepository,
-		ReviewRemarksRepository: projectHandler.ReviewRemarksRepository,
-		Retriever:               projectHandler,
-		LicenseRulesRepo:        projectHandler.LicenseRulesRepository,
-		SpdxService:             projectHandler.SpdxService,
+		RequestSession:           requestSession,
+		LicenseRepo:              projectHandler.LicenseRepository,
+		AuditLogListRepository:   projectHandler.AuditLogListRepository,
+		ReviewRemarksRepository:  projectHandler.ReviewRemarksRepository,
+		Retriever:                projectHandler,
+		LicenseRulesRepo:         projectHandler.LicenseRulesRepository,
+		SpdxService:              projectHandler.SpdxService,
+		ReviewTemplateRepository: projectHandler.ReviewTemplateRepository,
 	}
 	success, errMsg := rrs.CreateReviewRemark(currentProject, version.Key, createData, username)
 	if !success {
@@ -2491,13 +2492,14 @@ func (projectHandler *ProjectHandler) EditReviewRemark(w http.ResponseWriter, r 
 	editData := extractReviewRemarkBody(r, true)
 
 	rrs := reviewRemarksService.ReviewRemarksService{
-		RequestSession:          requestSession,
-		LicenseRepo:             projectHandler.LicenseRepository,
-		AuditLogListRepository:  projectHandler.AuditLogListRepository,
-		ReviewRemarksRepository: projectHandler.ReviewRemarksRepository,
-		Retriever:               projectHandler,
-		LicenseRulesRepo:        projectHandler.LicenseRulesRepository,
-		SpdxService:             projectHandler.SpdxService,
+		RequestSession:           requestSession,
+		LicenseRepo:              projectHandler.LicenseRepository,
+		AuditLogListRepository:   projectHandler.AuditLogListRepository,
+		ReviewRemarksRepository:  projectHandler.ReviewRemarksRepository,
+		Retriever:                projectHandler,
+		LicenseRulesRepo:         projectHandler.LicenseRulesRepository,
+		SpdxService:              projectHandler.SpdxService,
+		ReviewTemplateRepository: projectHandler.ReviewTemplateRepository,
 	}
 
 	success, errMsg := rrs.EditReviewRemark(currentProject, version.Key, remarkUuid, username, projectHandler.fullNameForUserSafe(requestSession, username, nil), editData)

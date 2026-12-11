@@ -229,6 +229,7 @@ func (r *Remark) Set(new *Remark, author, fullName string) {
 	r.Description = new.Description
 	r.SBOMId = new.SBOMId
 	r.SBOMName = new.SBOMName
+	r.TemplateKey = new.TemplateKey
 
 	r.Components = new.Components
 	r.Licenses = new.Licenses

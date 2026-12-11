@@ -101,6 +101,7 @@ type ReviewRemarkRequestDto struct {
 	SBOMId      string   `json:"sbomId"`
 	Components  []string `json:"components"`
 	Licenses    []string `json:"Licenses"`
+	TemplateKey string   `json:"templateKey"`
 }
 
 type CommentRequestDto struct {
@@ -137,8 +138,9 @@ type RemarkDto struct {
 	SBOMName     string     `json:"sbomName"`
 	SBOMUploaded *time.Time `json:"sbomUploaded,omitempty"`
 
-	Components []ComponentMetaDto `json:"components"`
-	Licenses   []LicenseMetaDto   `json:"licenses"`
+	Components  []ComponentMetaDto `json:"components"`
+	Licenses    []LicenseMetaDto   `json:"licenses"`
+	TemplateKey string             `json:"templateKey"`
 }
 
 // RemarkDto is a public JSON representation for review remark
@@ -340,6 +342,7 @@ func (r *Remark) ToDto() RemarkDto {
 		SBOMUploaded: r.SBOMUploaded,
 		Components:   r.ComponentsDto(),
 		Licenses:     r.LicensesDto(),
+		TemplateKey:  r.TemplateKey,
 	}
 }
 

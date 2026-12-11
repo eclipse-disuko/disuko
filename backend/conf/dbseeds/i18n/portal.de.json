@@ -1893,6 +1893,7 @@
   "DIALOG_REVIEW_TEMPLATE_EDIT_SUCCESS": "Review-Vorlage gespeichert",
   "DIALOG_REVIEW_TEMPLATE_DELETE_SUCCESS": "Review-Vorlage gelöscht",
   "REVIEW_REMARK_TEMPLATE_DIALOG": "Vorlage",
+  "REVIEW_REMARK_TEMPLATE_UNAVAILABLE": "Vorlage nicht mehr verfügbar",
   "TT_SEND_INVITE": "Einladung senden",
   "REQUIRED_FIELD": "{field} ist erforderlich",
   "MAX_LENGTH_EXCEEDED": "{field} darf nicht länger als {length} Zeichen sein",
