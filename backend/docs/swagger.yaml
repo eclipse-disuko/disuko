@@ -1634,9 +1634,6 @@ definitions:
     type: object
   VersionHistory:
     properties:
-      audited:
-        example: false
-        type: boolean
       id:
         example: dummy-id----4672-ad7b-757530f2580b
         type: string
