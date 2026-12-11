@@ -785,6 +785,48 @@ func (spdxHandler *SPDXHandler) ExportJSONNoticeExtern(w http.ResponseWriter, r 
 	render.JSON(w, r, notice)
 }
 
+// ExportSbomDisclosureExtern godoc
+//
+//	@Summary	Download SBOM with licenseConcluded set to the license decisions made for OR licenses
+//	@Id			getSBOMDisclosure
+//	@Produce	json
+//	@Param		uuid		path		string					true	"Project UUID e.g.: dummy-id---xxx-4413-yyy-24f060311111"
+//	@Param		version		path		string					true	"Project Version Name (also known as Channel Name) e.g.: main"
+//	@Param		sbomUuid	path		string					true	"UUID of the SBOM delivery or 'latest' for the latest SBOM delivery e.g.: dummy-sbom-id---xxx-4413-yyy-24f060311111"
+//	@Success	200			{object}	object					"SPDX SBOM"
+//	@Failure	404			{object}	exception.HttpError404	"NotFound Error"
+//	@Failure	401			{object}	exception.HttpError		"Unauthorized Error"
+//	@Router		/v1/projects/{uuid}/versions/{version}/sboms/{sbomUuid}/disclosure [get]
+//	@security	Bearer
+func (spdxHandler *SPDXHandler) ExportSbomDisclosureExtern(w http.ResponseWriter, r *http.Request) {
+	requestSession := logy.GetRequestSession(r)
+	currentProject, version, _ := spdxHandler.retrieveProjectAndVersionFromPublicRequest(requestSession, r)
+	sbomUuid := ValidateIDOrLatest(chi.URLParam(r, "sbomUuid"))
+
+	var spdxFile *project.SpdxFileBase
+	if sbomUuid == "latest" {
+		_, spdxFile = spdxHandler.retrieveSbomListAndLatestFile(requestSession, version.Key)
+	} else {
+		_, spdxFile = spdxHandler.retrieveSbomListAndFile(requestSession, version.Key, sbomUuid)
+	}
+	if spdxFile == nil {
+		exception.ThrowExceptionServerMessage(message.GetI18N(message.SpdxFileNotFound, sbomUuid), "")
+	}
+
+	compInfos := spdxHandler.SpdxService.GetComponentInfos(requestSession, currentProject, version.Key, spdxFile)
+	content := project.FileContent(*s3Helper.ReadTextFile(requestSession, currentProject.GetFilePathSbom(spdxFile.Key, version.Key), spdxFile.Hash))
+	content, err := content.ApplyOrLicenseDecisions(compInfos)
+	exception.HandleErrorServerMessage(err, message.GetI18N(message.WritingContent), zapcore.ErrorLevel)
+	content, err = content.AddDisukoSelfReference(spdxFile.Key)
+	exception.HandleErrorServerMessage(err, message.GetI18N(message.WritingContent), zapcore.ErrorLevel)
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Disposition", "attachment; filename=\"sbom-disclosure.json\"")
+	w.WriteHeader(http.StatusOK)
+	_, err = w.Write([]byte(content))
+	exception.HandleErrorClientMessage(err, message.GetI18N(message.WritingContent))
+}
+
 func (spdxHandler SPDXHandler) prepareExportNoticeFileForSbom(r *http.Request) (*logy.RequestSession, *project.Project, components.ComponentInfos, project.NoticeContactMeta) {
 	sbomUuidEscaped := chi.URLParam(r, "sbomUuid")
 	sbomUuid, err := url.QueryUnescape(sbomUuidEscaped)
