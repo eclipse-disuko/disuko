@@ -256,6 +256,7 @@ func (handler *SampleDataHandler) uploadSbom(requestSession *logy.RequestSession
 		"",
 		holder,
 		handler.SpdxService,
+		false,
 	)
 	sWFile.Stop()
 	logy.Infof(requestSession, "Upload file: %s", sWFile.DiffTime)

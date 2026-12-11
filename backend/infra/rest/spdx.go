@@ -40,6 +40,7 @@ import (
 	"github.com/eclipse-disuko/disuko/infra/repository/schema"
 
 	"github.com/eclipse-disuko/disuko/conf"
+	"github.com/eclipse-disuko/disuko/domain/oauth"
 	"github.com/eclipse-disuko/disuko/domain/project"
 	sbomlist2 "github.com/eclipse-disuko/disuko/domain/project/sbomlist"
 	"github.com/eclipse-disuko/disuko/helper/exception"
@@ -130,7 +131,7 @@ func (spdxHandler *SPDXHandler) HandleSPDXUploadFile(requestSession *logy.Reques
 	}
 
 	spdxFile, validateFailedMsg := service.UploadSbom(requestSession, currentProject,
-		version.Key, origin, uploader, file, handler.Filename, sbomTag, holder, spdxHandler.SpdxService)
+		version.Key, origin, uploader, file, handler.Filename, sbomTag, holder, spdxHandler.SpdxService, isPublic)
 
 	if validateFailedMsg != "" {
 		// send failed message
@@ -442,7 +443,7 @@ func (spdxHandler *SPDXHandler) PublicSpdxTagUpdateHandler(w http.ResponseWriter
 	sbomUuidEscaped := chi.URLParam(r, "sbomUuid")
 	sbomUuid := ValidateIDOrLatest(sbomUuidEscaped)
 
-	spdxHandler.updateSpdxTag(rs, body.Tag, version.Key, sbomUuid)
+	spdxHandler.updateSpdxTag(rs, body.Tag, version.Key, sbomUuid, false)
 
 	responseData := SuccessResponse{
 		Success: true,
@@ -469,7 +470,7 @@ func (spdxHandler *SPDXHandler) SpdxTagUpdateHandler(w http.ResponseWriter, r *h
 
 	body := extractUpdateTagReq(r, true)
 
-	spdxHandler.updateSpdxTag(requestSession, body.Tag, version.Key, spdxFileKey)
+	spdxHandler.updateSpdxTag(requestSession, body.Tag, version.Key, spdxFileKey, canEditImmutableSbomTag(rights))
 
 	responseData := SuccessResponse{
 		Success: true,
@@ -641,10 +642,17 @@ func (spdxHandler *SPDXHandler) resolveSbomListAndSpdx(requestSession *logy.Requ
 	return l, spdx
 }
 
-func (spdxHandler *SPDXHandler) updateSpdxTag(requestSession *logy.RequestSession, tag, versionKey, sbomUuid string) {
+func (spdxHandler *SPDXHandler) updateSpdxTag(requestSession *logy.RequestSession, tag, versionKey, sbomUuid string, canEditImmutableTag bool) {
 	l, spdx := spdxHandler.resolveSbomListAndSpdx(requestSession, versionKey, sbomUuid)
+	if spdx.TagImmutable && !canEditImmutableTag {
+		exception.ThrowExceptionClientMessage3(message.GetI18N(message.SbomTagImmutable))
+	}
 	spdx.Tag = tag
 	spdxHandler.SbomListRepository.Update(requestSession, l)
+}
+
+func canEditImmutableSbomTag(rights *oauth.AccessAndRolesRights) bool {
+	return rights.IsDomainAdmin() || rights.IsFossOffice()
 }
 
 func (spdxHandler *SPDXHandler) ExportNoticeFileForSbomAsTextHandler(w http.ResponseWriter, r *http.Request) {

@@ -227,6 +227,7 @@ export class SpdxFile {
   public isRecent = false;
   public overallReview?: OverallReview;
   public isApprovableSpdx = false;
+  public tagImmutable = false;
 }
 
 export enum OverallReviewState {

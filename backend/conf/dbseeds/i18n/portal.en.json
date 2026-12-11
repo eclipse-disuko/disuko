@@ -1675,6 +1675,7 @@
   "DIALOG_SPDX_TAG_UPDATE_SUCCESS": "tag saved",
   "SPDX_TAG_TITLE": "Tag for: ",
   "SPDX_TAG_UNSET": "unknown",
+  "TT_SBOM_TAG_IMMUTABLE": "This tag is protected and can only be changed by a domain administrator or FOSS Office user in the portal.",
   "VEHICLE_NEED_PASSWORD": "This workflow is password protected",
   "LABEL_PASSWORD": "Password",
   "USER_IN_PENDING_APPROVAL": "The User is involved in a pending approval or/and review request.",
