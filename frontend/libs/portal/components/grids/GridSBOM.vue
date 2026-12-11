@@ -211,6 +211,11 @@ const isOwnerOrDomainAdmin = computed(
       projectModel.value.accessRights.groups.includes(Group.UserDomainAdmin)),
 );
 
+const canEditImmutableTag = computed(() => {
+  const groups = projectModel.value?.accessRights?.groups ?? [];
+  return groups.includes(Group.UserDomainAdmin) || groups.includes(Group.UserFOSSOffice);
+});
+
 const filterOnChannel = (item: VersionSbomsFlat) => {
   return selectedFilterChannel.value.length === 0 || selectedFilterChannel.value.includes(item.versionName);
 };
@@ -576,20 +581,24 @@ onMounted(async () => {
             <DDateCellWithTooltip :value="item.uploaded" />
           </template>
           <template #[`item.tag`]="{item}">
-            <v-chip
+            <Tooltip
               v-if="
                 item.approvalInfo.isInApproval ||
                 projectModel.isDeprecated ||
                 !projectModel.accessRights.allowSBOMAction.upload ||
-                !projectModel.accessRights.allowSBOMAction.delete
+                !projectModel.accessRights.allowSBOMAction.delete ||
+                !projectModel.accessRights.allowProjectVersion.update ||
+                (item.tagImmutable && !canEditImmutableTag)
               "
-              color="labelBackgroundColor"
-              class="mr-1 mb-1 px-2 py-2"
-              label>
-              <v-icon class="pr-2" small color="labelIconColor" left>mdi-label</v-icon>
-              <span v-if="!item.tag" class="letterSpacing">{{ t('SPDX_TAG_UNSET') }}</span>
-              <span v-else class="letterSpacing">{{ item.tag }}</span>
-            </v-chip>
+              :disabled="!item.tagImmutable"
+              :text="t('TT_SBOM_TAG_IMMUTABLE')"
+              as-parent>
+              <v-chip color="labelBackgroundColor" class="mr-1 mb-1 px-2 py-2" label>
+                <v-icon class="pr-2" small color="labelIconColor" left>mdi-label</v-icon>
+                <span v-if="!item.tag" class="letterSpacing">{{ t('SPDX_TAG_UNSET') }}</span>
+                <span v-else class="letterSpacing">{{ item.tag }}</span>
+              </v-chip>
+            </Tooltip>
             <DSpdxTagDialog
               :presetTag="item.tag"
               :versionID="item.versionKey"
@@ -598,11 +607,13 @@ onMounted(async () => {
               :channel-view="channelView"
               v-slot="{showDialog}"
               v-else>
-              <v-chip color="labelBackgroundColor" class="mr-1 mb-1 px-2 py-2" label link @click.stop="showDialog">
-                <v-icon class="pr-2" small color="primary" left>mdi-label</v-icon>
-                <span v-if="!item.tag" class="letterSpacing">{{ t('SPDX_TAG_UNSET') }}</span>
-                <span v-else class="letterSpacing">{{ item.tag }}</span>
-              </v-chip>
+              <Tooltip :disabled="!item.tagImmutable" :text="t('TT_SBOM_TAG_IMMUTABLE')" as-parent>
+                <v-chip color="labelBackgroundColor" class="mr-1 mb-1 px-2 py-2" label link @click.stop="showDialog">
+                  <v-icon class="pr-2" small color="primary" left>mdi-label</v-icon>
+                  <span v-if="!item.tag" class="letterSpacing">{{ t('SPDX_TAG_UNSET') }}</span>
+                  <span v-else class="letterSpacing">{{ item.tag }}</span>
+                </v-chip>
+              </Tooltip>
             </DSpdxTagDialog>
           </template>
           <template v-slot:[`item.origin`]="{item}">
