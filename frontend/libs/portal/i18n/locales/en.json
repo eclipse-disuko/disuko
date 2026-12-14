@@ -201,6 +201,7 @@
   "DATETIME_FORMAT_SHORT_SORTABLE": "YYYY.DD.MM HH:mm",
   "BTN_EDIT": "Edit",
   "MENU_MORE": "More",
+  "MENU_ACTIONS": "Actions",
   "OPEN_URL_EXTERN": "open url",
   "DATE_FORMAT": "DD.MM.YYYY",
   "AL_DIALOG_TITLE": "New Policy Rule",

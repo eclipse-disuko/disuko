@@ -184,6 +184,7 @@ declare module 'vue' {
     Projects: typeof import('./../../libs/portal/views/projects/Projects.vue')['default']
     ProjectsDetail: typeof import('./../../libs/portal/views/projects/ProjectsDetail.vue')['default']
     ProjectSettings: typeof import('./../../libs/portal/components/dialog/project/settings/ProjectSettings.vue')['default']
+    ProjectSettingsMenu: typeof import('./../../libs/portal/components/projects/ProjectSettingsMenu.vue')['default']
     ProjectsTableAction: typeof import('./../../libs/portal/components/projects/ProjectsTableAction.vue')['default']
     ProjectSubscriptionsDialog: typeof import('./../../libs/portal/components/dialog/ProjectSubscriptionsDialog.vue')['default']
     ProjectsVersions: typeof import('./../../libs/portal/views/projects/ProjectsVersions.vue')['default']

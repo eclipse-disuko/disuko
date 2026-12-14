@@ -25,6 +25,9 @@ const reviewPresetRD = {
 };
 
 const {t} = useI18n();
+const props = defineProps<{
+  hideWizard?: boolean;
+}>();
 const router = useRouter();
 const appStore = useAppStore();
 const projectStore = useProjectStore();
@@ -201,15 +204,15 @@ watch(
 <template>
   <v-btn :hidden="!showMoreButton" id="projectMenu" class="text-none" width="100px" variant="tonal" color="primary">
     <v-icon size="large">mdi-menu-down</v-icon>
-    <span class="font-bold">{{ t('MENU_MORE') }}</span>
+    <span class="font-bold">{{ t(config.useActionsMenu ? 'MENU_ACTIONS' : 'MENU_MORE') }}</span>
   </v-btn>
   <v-menu activator="#projectMenu">
     <v-list>
       <MenuItem
-        v-if="currentProject.isProjectOwner && !currentProject.isGroup"
+        v-if="currentProject.isProjectOwner && !currentProject.isGroup && !props.hideWizard"
         icon="mdi-checkbox-marked-circle-plus-outline"
         :text="t('BTN_OPEN_PROJECT_WIZARD')"
-        :tooltip="t('BTN_OPEN_PROJECT_WIZARD')"
+        :tooltip="t(config.useActionsMenu ? 'TT_OPEN_PROJECT_WIZARD' : 'BTN_OPEN_PROJECT_WIZARD')"
         @click="openNewWizard"></MenuItem>
 
       <MenuItem
