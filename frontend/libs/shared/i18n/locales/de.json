@@ -3,5 +3,6 @@
   "Btn_clear_filters": "Filter zurücksetzen",
   "FILTER_ON": "Filter auf",
   "OTHERS": "andere",
-  "OPEN_ACTIONS": "Aktionen zeigen"
+  "OPEN_ACTIONS": "Aktionen zeigen",
+  "TT_SBOM_TAG_IMMUTABLE": "Dieses Tag ist geschützt und kann nur von Domain-Admins oder FOSS-Office-Nutzern im Portal geändert werden."
 }

@@ -1718,6 +1718,7 @@
   "DIALOG_SPDX_TAG_UPDATE_SUCCESS": "Tag gespeichert",
   "SPDX_TAG_TITLE": "Tag für: ",
   "SPDX_TAG_UNSET": "unbekannt",
+  "TT_SBOM_TAG_IMMUTABLE": "Dieses Tag ist geschützt und kann nur von Domain-Admins oder FOSS-Office-Nutzern im Portal geändert werden.",
   "VEHICLE_NEED_PASSWORD": "Dieser Workflow ist Passwort geschützt",
   "LABEL_PASSWORD": "Passwort",
   "USER_IN_PENDING_APPROVAL": "Der Nutzer ist an einem Freigabe- und/oder Prüfungsantrag beteiligt.",

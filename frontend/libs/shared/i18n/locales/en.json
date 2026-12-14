@@ -3,5 +3,6 @@
   "Btn_clear_filters": "Reset filter",
   "FILTER_ON": "Filter on",
   "OTHERS": "other | others",
-  "OPEN_ACTIONS": "Show Actions"
+  "OPEN_ACTIONS": "Show Actions",
+  "TT_SBOM_TAG_IMMUTABLE": "This tag is protected and can only be changed by a domain administrator or FOSS Office user in the portal."
 }

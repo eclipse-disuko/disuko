@@ -63,6 +63,7 @@ func UploadSbom(requestSession *logy.RequestSession, currentProject *project.Pro
 	file io.ReadSeekCloser, fileName string, tag string,
 	holder projectService.RepositoryHolder,
 	service *spdx.Service,
+	isPublic bool,
 ) (*project.SpdxFileBase, string) {
 	sWOverAll := stopwatch.StopWatch{}
 	sWOverAll.Start()
@@ -207,6 +208,7 @@ func UploadSbom(requestSession *logy.RequestSession, currentProject *project.Pro
 		)))
 
 		spdxFile.TotalStatsHash = totalStatsHash
+		spdxFile.TagImmutable = isPublic && isVehicle && tag != ""
 
 		addSbomUpload(holder.SBOMListRepository, requestSession, currentProject.Key, versionKey, spdxFile)
 		currentProject = holder.ProjectRepository.FindByKey(requestSession, currentProject.Key, false)

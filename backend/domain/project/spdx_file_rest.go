@@ -63,6 +63,7 @@ type SpdxFileDto struct {
 	IsToRetain bool `json:"isToRetain"`
 
 	IsApprovableSpdx bool `json:"isApprovableSpdx"`
+	TagImmutable     bool `json:"tagImmutable"`
 }
 
 func (entity *SpdxFileBase) ToDto(isApprovable bool) *SpdxFileDto {
@@ -87,6 +88,7 @@ func (entity *SpdxFileBase) ToDto(isApprovable bool) *SpdxFileDto {
 		LastRetentionReason: entity.LastRetentionReason,
 		LockedBy:            entity.LockedBy,
 		IsApprovableSpdx:    isApprovable,
+		TagImmutable:        entity.TagImmutable,
 	}
 }
 

@@ -49,6 +49,7 @@ type SpdxFileBase struct {
 
 	Stats          components.ComponentStats
 	TotalStatsHash *string
+	TagImmutable   bool
 
 	// Deprecated
 	IsToDelete bool // do not store in DB, only for Frontend, based on conditions
