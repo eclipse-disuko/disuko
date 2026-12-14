@@ -29,6 +29,10 @@ interface RuntimeConfig {
   personalAccessToken?: boolean;
   useRefactoredApproval?: boolean;
   useFreewareObligations?: boolean;
+  /**
+   * Renames project "More" menu to "Actions" and moves wizard and subscriptions into the "Settings" menu
+   */
+  useActionsMenu?: boolean;
 }
 // This configuration is used for local development, usually to run directly in dev machine
 let config = {
@@ -48,6 +52,7 @@ let config = {
   personalAccessToken: import.meta.env.VITE_PERSONAL_ACCESS_TOKEN === 'true',
   useRefactoredApproval: import.meta.env.VITE_USE_REFACTORED_APPROVAL === 'true',
   useFreewareObligations: import.meta.env.VITE_USE_FREEWARE_OBLIGATIONS === 'true',
+  useActionsMenu: import.meta.env.VITE_USE_ACTIONS_MENU === 'true',
 } satisfies RuntimeConfig;
 
 /**
@@ -94,6 +99,7 @@ export const setup = async () => {
       useRefactoredApproval: runtimeConfig.data.VITE_USE_REFACTORED_APPROVAL,
       useFreewareObligations:
         !runtimeConfig.data.IS_PROD && (runtimeConfig.data.VITE_USE_FREEWARE_OBLIGATIONS ?? false),
+              useActionsMenu: runtimeConfig.data.VITE_USE_ACTIONS_MENU ?? false,
     };
   }
 };

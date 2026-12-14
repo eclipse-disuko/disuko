@@ -15,6 +15,8 @@ import {computed, nextTick, onUnmounted, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
 import {useProjectUtils} from '@disclosure-portal/utils/projects';
+import ProjectSettingsMenu from '@disclosure-portal/components/projects/ProjectSettingsMenu.vue';
+import config from '@shared/utils/config';
 
 const route = useRoute();
 const router = useRouter();
@@ -159,23 +161,26 @@ onUnmounted(() => {
         :hint="currentProject.parentName"
         icon="mdi-table-multiple"></DIconButton>
       <v-spacer></v-spacer>
-      <DCActionButton
-        v-if="currentProject.showSubscriptionButton"
-        :icon="currentProject.hasSubscriptions ? 'mdi-bell-ring' : 'mdi-bell'"
-        :hint="t('TT_PROJECT_SUBSCRIPTIONS')"
-        :text="t('BTN_SUBSCRIPTIONS')"
-        large
-        @click="projectSubscriptionsDialogOpen = true"></DCActionButton>
-      <ProjectSettings v-if="currentProject.allowProjectEdit" v-slot="{showDialog}">
+      <ProjectSettingsMenu v-if="config.useActionsMenu" @open-subscriptions="projectSubscriptionsDialogOpen = true" />
+      <template v-else>
         <DCActionButton
-          icon="mdi-cog"
-          :hint="t('TT_settings_project')"
-          :text="t('BTN_SETTINGS')"
+          v-if="currentProject.showSubscriptionButton"
+          :icon="currentProject.hasSubscriptions ? 'mdi-bell-ring' : 'mdi-bell'"
+          :hint="t('TT_PROJECT_SUBSCRIPTIONS')"
+          :text="t('BTN_SUBSCRIPTIONS')"
           large
-          data-testid="projects-edit-button"
-          @click.stop="showDialog"></DCActionButton>
-      </ProjectSettings>
-      <ProjectMenu></ProjectMenu>
+          @click="projectSubscriptionsDialogOpen = true"></DCActionButton>
+        <ProjectSettings v-if="currentProject.allowProjectEdit" v-slot="{showDialog}">
+          <DCActionButton
+            icon="mdi-cog"
+            :hint="t('TT_settings_project')"
+            :text="t('BTN_SETTINGS')"
+            large
+            data-testid="projects-edit-button"
+            @click.stop="showDialog"></DCActionButton>
+        </ProjectSettings>
+      </template>
+      <ProjectMenu :hide-wizard="config.useActionsMenu"></ProjectMenu>
     </div>
     <v-row class="expand" v-if="!itemVersion">
       <v-col cols="12">
