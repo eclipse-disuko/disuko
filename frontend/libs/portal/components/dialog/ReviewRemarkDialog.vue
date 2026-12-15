@@ -5,7 +5,13 @@
 <script setup lang="ts">
 import {DialogReviewRemarkConfig} from '@disclosure-portal/components/dialog/DialogConfigs';
 import {type Project, SbomLicenses} from '@disclosure-portal/model/Project';
-import {LicenseMeta, ReviewRemark, ReviewRemarkLevel, ReviewRemarkRequest} from '@disclosure-portal/model/Quality';
+import {
+  LicenseMeta,
+  ReviewRemark,
+  ReviewRemarkLevel,
+  ReviewRemarkRequest,
+  ReviewRemarkStatus,
+} from '@disclosure-portal/model/Quality';
 import {ReviewTemplate} from '@disclosure-portal/model/ReviewTemplate';
 import {ComponentInfoSlim, SpdxFile} from '@disclosure-portal/model/VersionDetails';
 import projectService from '@disclosure-portal/services/projects';
@@ -82,7 +88,10 @@ const licenses = computed((): LicenseMeta[] => {
   return [...known, ...unknown];
 });
 
-const isTemplateLocked = computed(() => !!config.value.presetItem?.templateKey);
+const isTemplateLocked = computed(() => {
+  const preset = config.value.presetItem;
+  return !!preset && (!!preset.templateKey || preset.status !== ReviewRemarkStatus.OPEN);
+});
 const areTemplateFieldsReadonly = computed(() => !!item.value.templateKey);
 
 const projectModel = computed((): Project => projectStore.currentProject!);

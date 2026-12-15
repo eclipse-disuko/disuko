@@ -146,6 +146,9 @@ func (s *ReviewRemarksService) parseAndValidate(prj *project.Project, versionId 
 		res.Description = existingRemark.Description
 		res.Level = existingRemark.Level
 	} else if data.TemplateKey != "" {
+		if existingRemark != nil && existingRemark.Status != reviewremarks.Open {
+			return false, res
+		}
 		template := s.ReviewTemplateRepository.FindByKey(s.RequestSession, data.TemplateKey, false)
 		if template == nil {
 			return false, res
