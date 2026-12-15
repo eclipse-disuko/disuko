@@ -99,7 +99,7 @@ export const setup = async () => {
       useRefactoredApproval: runtimeConfig.data.VITE_USE_REFACTORED_APPROVAL,
       useFreewareObligations:
         !runtimeConfig.data.IS_PROD && (runtimeConfig.data.VITE_USE_FREEWARE_OBLIGATIONS ?? false),
-              useActionsMenu: runtimeConfig.data.VITE_USE_ACTIONS_MENU ?? false,
+      useActionsMenu: runtimeConfig.data.VITE_USE_ACTIONS_MENU ?? false,
     };
   }
 };
