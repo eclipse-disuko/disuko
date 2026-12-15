@@ -102,20 +102,12 @@ func (s *ApprovalService) ToggleApprovalCurrent(pr *project.Project, appId, user
 	if targetApproval == nil {
 		exception.ThrowExceptionServerMessage(message.GetI18N(message.ErrorDbNotFound), "")
 	}
-	if targetApproval.Type != approval.TypeInternal && targetApproval.Type != approval.TypeExternal {
+	if !targetApproval.CanBeCurrent() {
 		exception.ThrowExceptionClient400Message(message.GetI18N(message.ErrorUnexpectedType), "")
 	}
 
 	before := targetApproval.ToAudit()
-	targetApproval.IsCurrent = !targetApproval.IsCurrent
-	if targetApproval.IsCurrent {
-		for i := range approvalList.Approvals {
-			other := &approvalList.Approvals[i]
-			if other.Key != targetApproval.Key && other.Type == targetApproval.Type {
-				other.IsCurrent = false
-			}
-		}
-	}
+	approvalList.ToggleCurrent(targetApproval)
 	s.ApprovalListRepo.Update(s.RequestSession, approvalList)
 
 	auditMessage := message.ApprovalUnmarkedCurrent
