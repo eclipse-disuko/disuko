@@ -158,6 +158,10 @@ type Approval struct {
 	IsCurrent    bool
 }
 
+func (a *Approval) CanBeCurrent() bool {
+	return a.Type == TypeInternal || a.Type == TypeExternal
+}
+
 func (p *PlausibilityCheck) GetPendingApprover() string {
 	if p.State.State != Pending {
 		return ""

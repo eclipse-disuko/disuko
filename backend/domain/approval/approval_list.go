@@ -22,3 +22,15 @@ func (approvalList *ApprovalList) GetApproval(appId string) *Approval {
 	}
 	return approval
 }
+
+func (approvalList *ApprovalList) ToggleCurrent(target *Approval) {
+	target.IsCurrent = !target.IsCurrent
+	if !target.IsCurrent {
+		return
+	}
+	for i := range approvalList.Approvals {
+		if approvalList.Approvals[i].Key != target.Key {
+			approvalList.Approvals[i].IsCurrent = false
+		}
+	}
+}

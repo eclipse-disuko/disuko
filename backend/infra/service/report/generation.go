@@ -465,33 +465,51 @@ func (g *generation) fillTokenStats(pr *project.Project, res *report.Project) {
 	res.ActiveTokens = strconv.Itoa(active)
 }
 
+func selectLatestApprovals(list []approval.Approval) (latestInternal, latestExternal *approval.Approval) {
+	var current *approval.Approval
+	for i := range list {
+		a := &list[i]
+		if a.Type != approval.TypeInternal && a.Type != approval.TypeExternal {
+			continue
+		}
+		if a.IsCurrent && (current == nil || !a.Updated.Before(current.Updated)) {
+			current = a
+		}
+		if a.Type == approval.TypeInternal {
+			latestInternal = a
+		} else {
+			latestExternal = a
+		}
+	}
+	if current == nil {
+		return latestInternal, latestExternal
+	}
+	if current.Type == approval.TypeInternal {
+		return current, nil
+	}
+	return nil, current
+}
+
 func (g *generation) fillApprovalStats(pr *project.Project, res *report.Project) {
 	approvals := g.service.RepoApprovals.FindByKey(g.rs, pr.Key, false)
 	if approvals == nil {
 		return
 	}
 	var (
-		latestInternal                *approval.Approval
 		latestApproved                *approval.Approval
-		latestExternal                *approval.Approval
 		latestApprovalUpdated         time.Time
 		approvedApprovalUpdated       time.Time
 		latestExternalApprovalUpdated time.Time
 	)
+	latestInternal, latestExternal := selectLatestApprovals(approvals.Approvals)
 	for i := range approvals.Approvals {
 		a := &approvals.Approvals[i]
 		switch a.Type {
 		case approval.TypeInternal:
-			if latestInternal == nil || a.IsCurrent || !latestInternal.IsCurrent {
-				latestInternal = a
-			}
 			if !a.Internal.Aborted && (a.Internal.CustomerDone() || a.Internal.ApprovedBySuppliersOnly()) {
 				latestApproved = a
 			}
 		case approval.TypeExternal:
-			if latestExternal == nil || a.IsCurrent || !latestExternal.IsCurrent {
-				latestExternal = a
-			}
 			if a.External.State == approval.CustomerApproved || a.External.State == approval.SupplierApproved {
 				latestApproved = a
 			}
