@@ -5,7 +5,13 @@
 <script setup lang="ts">
 import {DialogReviewRemarkConfig} from '@disclosure-portal/components/dialog/DialogConfigs';
 import {type Project, SbomLicenses} from '@disclosure-portal/model/Project';
-import {LicenseMeta, ReviewRemark, ReviewRemarkLevel, ReviewRemarkRequest} from '@disclosure-portal/model/Quality';
+import {
+  LicenseMeta,
+  ReviewRemark,
+  ReviewRemarkLevel,
+  ReviewRemarkRequest,
+  ReviewRemarkStatus,
+} from '@disclosure-portal/model/Quality';
 import {ReviewTemplate} from '@disclosure-portal/model/ReviewTemplate';
 import {ComponentInfoSlim, SpdxFile} from '@disclosure-portal/model/VersionDetails';
 import projectService from '@disclosure-portal/services/projects';
@@ -82,6 +88,12 @@ const licenses = computed((): LicenseMeta[] => {
   return [...known, ...unknown];
 });
 
+const isTemplateLocked = computed(() => {
+  const preset = config.value.presetItem;
+  return !!preset && (!!preset.templateKey || preset.status !== ReviewRemarkStatus.OPEN);
+});
+const areTemplateFieldsReadonly = computed(() => !!item.value.templateKey);
+
 const projectModel = computed((): Project => projectStore.currentProject!);
 const version = computed(() => sbomStore.getCurrentVersion);
 const versionID = computed(() => config.value.versionID || version.value._key);
@@ -104,6 +116,9 @@ const dialogConfig = computed((): DialogLayoutConfig => {
 
 const open = (newConf: DialogReviewRemarkConfig) => {
   config.value = newConf;
+
+  selectedTemplate.value = undefined;
+  item.value = new ReviewRemark();
 
   if (config.value.presetItem) {
     const preset = config.value.presetItem;
@@ -181,10 +196,15 @@ const loadTemplates = async () => {
     if (titleA > titleB) return 1;
     return 0;
   });
+  selectedTemplate.value = templates.value.find((template) => template._key === item.value.templateKey);
   templatesLoading.value = false;
 };
 
 const templateChanged = () => {
+  if (isTemplateLocked.value) {
+    return;
+  }
+  item.value.templateKey = selectedTemplate.value?._key ?? '';
   if (!selectedTemplate.value) {
     return;
   }
@@ -357,11 +377,22 @@ defineExpose({open});
         <div class="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto_1fr]">
           <Stack class="h-min w-full">
             <h3>{{ t('TAB_TITLE_GENERAL') }}</h3>
+            <v-text-field
+              v-if="isTemplateLocked && !templatesLoading && !selectedTemplate"
+              :model-value="t('REVIEW_REMARK_TEMPLATE_UNAVAILABLE')"
+              :label="t('REVIEW_REMARK_TEMPLATE_DIALOG')"
+              variant="outlined"
+              readonly
+              disabled
+              hide-details="auto" />
             <v-select
-              item-text="title"
+              v-else
+              item-title="title"
               return-object
               variant="outlined"
-              clearable
+              :clearable="!isTemplateLocked"
+              :readonly="isTemplateLocked"
+              :disabled="isTemplateLocked"
               :label="t('REVIEW_REMARK_TEMPLATE_DIALOG')"
               v-bind:menu-props="{location: 'bottom'}"
               :items="templates"
@@ -377,7 +408,9 @@ defineExpose({open});
               :label="t('NPV_DIALOG_TF_TITLE')"
               autofocus
               hide-details="auto"
-              variant="outlined" />
+              variant="outlined"
+              :readonly="areTemplateFieldsReadonly"
+              :disabled="areTemplateFieldsReadonly" />
             <v-textarea
               v-model="item.description"
               no-resize
@@ -385,7 +418,9 @@ defineExpose({open});
               :label="t('NP_DIALOG_TF_DESCRIPTION') + '*'"
               :rules="rules.description"
               :counter="700"
-              hide-details="auto" />
+              hide-details="auto"
+              :readonly="areTemplateFieldsReadonly"
+              :disabled="areTemplateFieldsReadonly" />
             <v-select
               :items="level"
               v-model="item.level"
@@ -394,7 +429,9 @@ defineExpose({open});
               :label="t('COL_LEVEL')"
               variant="outlined"
               hide-details="auto"
-              required>
+              required
+              :readonly="areTemplateFieldsReadonly"
+              :disabled="areTemplateFieldsReadonly">
               <template v-slot:item="{props}">
                 <v-list-item v-bind="props">
                   <template v-slot:prepend="{isSelected}">
